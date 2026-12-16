@@ -54,8 +54,9 @@ pub enum Error {
     #[error("operation requires login")]
     NotLoggedIn,
 
-    /// A request payload exceeded the protocol's 2-byte length field (65 535 bytes).
-    #[error("request payload too large ({len} bytes, max 65 535)")]
+    /// A request payload is larger than the spec allows (§4.2 step 7: 50 kilobytes, enforced as
+    /// [`crate::client::MAX_REQUEST_PAYLOAD_BYTES`]). Nothing was sent.
+    #[error("request payload too large ({len} bytes, max 50 000)")]
     PayloadTooLarge {
         /// The actual size that overflowed.
         len: usize,

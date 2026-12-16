@@ -25,6 +25,10 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
   response time. The default stays 50 seconds; a receipt paid by card through the device's own
   payment program (`use_ext_pos: false`) waits for the cardholder and may need more. The values
   are now `hdm_am::DEFAULT_TIMEOUT_SECS` and `hdm_am::MAX_TIMEOUT_SECS`.
+- **Requests over 50 000 bytes are refused before sending** (`Error::PayloadTooLarge`, limit
+  `hdm_am::client::MAX_REQUEST_PAYLOAD_BYTES`), per spec §4.2 step 7 (50 KB since the 2025
+  editions; 30 KB in v0.7 to v0.7.2, 20 KB before). The client previously checked only the 2-byte
+  frame length (65 535).
 
 ## [0.7.0] — 2026-07-17
 
