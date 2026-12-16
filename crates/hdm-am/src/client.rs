@@ -52,7 +52,8 @@ struct Sequenced<R> {
 ///
 /// **Timeouts:** `Client` does not enforce timeouts on its transport. Configure
 /// `set_read_timeout`/`set_write_timeout` on a `TcpStream` before passing it to [`Self::new`].
-/// The spec's §4.2 step 7 mandates a 50-second cap on response wait time.
+/// The spec sets no limit on response time; [`crate::DEFAULT_TIMEOUT_SECS`] and
+/// [`crate::MAX_TIMEOUT_SECS`] are the values this workspace's own tools use.
 ///
 /// **Connection lifecycle (TCP state hygiene):** `Client` is transport-agnostic and deliberately
 /// does not manage socket states — `TIME_WAIT` and `CLOSE_WAIT` belong to the OS kernel, not the

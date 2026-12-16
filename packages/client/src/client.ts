@@ -62,7 +62,7 @@ export interface HdmClientOptions {
   connection?: Connection;
   /** `fetch` implementation. Defaults to the global `fetch` (browser / Node 18+). */
   fetch?: typeof fetch;
-  /** Default per-request timeout in milliseconds. Omit to rely on the bridge's own 50s device cap. */
+  /** Default per-request timeout in milliseconds. Omit to rely on the bridge's own device timeout. */
   timeoutMs?: number;
   /**
    * Optional runtime transport validation. The base package is validator-agnostic; use

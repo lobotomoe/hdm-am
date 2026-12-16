@@ -83,7 +83,7 @@ struct ServerArgs {
     #[arg(long, env = "HDM_PIN")]
     pin: Option<String>,
 
-    /// Default socket timeout in seconds (clamped to the spec's 50s cap).
+    /// Default socket timeout in seconds (at most 600).
     #[arg(long, env = "HDM_TIMEOUT")]
     timeout: Option<u64>,
 }
