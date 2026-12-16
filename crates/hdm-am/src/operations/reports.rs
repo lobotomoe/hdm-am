@@ -63,10 +63,12 @@ pub struct FiscalReportRequest {
     /// Optional single filter (department, cashier, or transaction type). `None` reports over all.
     #[serde(flatten)]
     pub filter: Option<ReportFilter>,
-    /// Start of the report time range (epoch-style integer, per spec example).
+    /// Start of the report time range. The spec (§4.6.2) gives only "Integer" and an example
+    /// (`123231324`), not the unit; its other timestamps are milliseconds since the Unix epoch, so
+    /// that is the likely reading, unconfirmed on a device.
     #[serde(rename = "startDate")]
     pub start_date: i64,
-    /// End of the report time range.
+    /// End of the report time range, in the same unit as `startDate`.
     #[serde(rename = "endDate")]
     pub end_date: i64,
 }

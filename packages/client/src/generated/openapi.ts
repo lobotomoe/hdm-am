@@ -470,7 +470,7 @@ export interface components {
         FiscalReportRequest: {
             /**
              * Format: int64
-             * @description End of the report time range.
+             * @description End of the report time range, in the same unit as `startDate`.
              */
             endDate: number;
             /**
@@ -480,7 +480,9 @@ export interface components {
             reportType: number;
             /**
              * Format: int64
-             * @description Start of the report time range (epoch-style integer, per spec example).
+             * @description Start of the report time range. The spec (§4.6.2) gives only "Integer" and an example
+             *     (`123231324`), not the unit; its other timestamps are milliseconds since the Unix epoch, so
+             *     that is the likely reading, unconfirmed on a device.
              */
             startDate: number;
         } | ({

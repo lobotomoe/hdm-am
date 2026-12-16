@@ -634,9 +634,9 @@ export const ReportBody = zod.object({
 }).describe('Restrict to a single cashier (`cashierId`).'),zod.object({
   "transactionTypeId": zod.number().min(reportBodyParamsOneThreeTransactionTypeIdMin)
 }).describe('Restrict to a transaction type — cash vs cashless (`transactionTypeId`).')]),zod.unknown()]).and(zod.object({
-  "endDate": zod.number().describe('End of the report time range.'),
+  "endDate": zod.number().describe('End of the report time range, in the same unit as `startDate`.'),
   "reportType": zod.number().min(reportBodyParamsThreeReportTypeMin).max(reportBodyParamsThreeReportTypeMax).describe('X or Z report.'),
-  "startDate": zod.number().describe('Start of the report time range (epoch-style integer, per spec example).')
+  "startDate": zod.number().describe('Start of the report time range. The spec (§4.6.2) gives only \"Integer\" and an example\n(`123231324`), not the unit; its other timestamps are milliseconds since the Unix epoch, so\nthat is the likely reading, unconfirmed on a device.')
 })).describe('Op 9 request: print a fiscal report.')
 })
 
