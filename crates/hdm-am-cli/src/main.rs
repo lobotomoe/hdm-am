@@ -49,11 +49,12 @@ pub struct Cli {
     #[arg(long, env = "HDM_PIN", global = true)]
     pub pin: Option<String>,
 
-    /// Socket read/write/connect timeout, in seconds (1-50). The spec caps response wait at 50s.
+    /// Socket read/write/connect timeout, in seconds (1-600). A receipt paid by card through the
+    /// device's own payment program waits for the cardholder and may need more than the default.
     #[arg(
         long,
-        default_value_t = 50,
-        value_parser = clap::value_parser!(u64).range(1..=50),
+        default_value_t = hdm_am::DEFAULT_TIMEOUT_SECS,
+        value_parser = clap::value_parser!(u64).range(1..=hdm_am::MAX_TIMEOUT_SECS),
         global = true
     )]
     pub timeout: u64,

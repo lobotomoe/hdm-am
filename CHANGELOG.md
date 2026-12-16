@@ -19,6 +19,13 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
   answer. It is for developing an integration with no cash register at hand: amounts are plain
   arithmetic and nothing is sent to the tax authority.
 
+### Changed
+- **Socket timeouts may now be up to 600 seconds** in the CLI, the bridge and the app (was 50).
+  The old cap was attributed to the spec, but spec §4.2 step 7 limits the request *size*, not the
+  response time. The default stays 50 seconds; a receipt paid by card through the device's own
+  payment program (`use_ext_pos: false`) waits for the cardholder and may need more. The values
+  are now `hdm_am::DEFAULT_TIMEOUT_SECS` and `hdm_am::MAX_TIMEOUT_SECS`.
+
 ## [0.7.0] — 2026-07-17
 
 Still targets HDM integration spec **v0.7.3**. The core `hdm-am` library API is unchanged from 0.6.0;

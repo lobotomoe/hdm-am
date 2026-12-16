@@ -385,8 +385,11 @@ fn parse_timeout(raw: &str) -> Result<Duration, String> {
     if seconds == 0 {
         return Err("Timeout must be greater than zero.".to_owned());
     }
-    if seconds > 50 {
-        return Err("Timeout must not exceed 50 seconds per the HDM protocol.".to_owned());
+    if seconds > hdm_am::MAX_TIMEOUT_SECS {
+        return Err(format!(
+            "Timeout must not exceed {} seconds.",
+            hdm_am::MAX_TIMEOUT_SECS
+        ));
     }
     Ok(Duration::from_secs(seconds))
 }
@@ -691,11 +694,12 @@ mod tests {
     }
 
     #[test]
-    fn connection_rejects_timeout_above_protocol_cap() {
+    fn connection_rejects_timeout_above_upper_bound() {
+        let too_long = (hdm_am::MAX_TIMEOUT_SECS + 1).to_string();
         let Err(err) = connection_settings(&ConnectionInput {
             host: "10.0.0.5",
             port: "1025",
-            timeout_seconds: "51",
+            timeout_seconds: &too_long,
             password: "pw",
             cashier: "1",
             pin: "1234",
@@ -704,7 +708,7 @@ mod tests {
         }) else {
             panic!("expected timeout validation error");
         };
-        assert!(err.contains("50 seconds"));
+        assert!(err.contains("600 seconds"));
     }
 
     #[test]

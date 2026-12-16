@@ -11,10 +11,7 @@ use std::time::Duration;
 
 /// Default HDM TCP port (the value the spec and every tested device use).
 pub const DEFAULT_PORT: u16 = 1025;
-/// Default socket timeout. The spec (§4.2 step 7) caps response wait at 50 seconds.
-pub const DEFAULT_TIMEOUT_SECS: u64 = 50;
-/// Hard upper bound on the socket timeout, mandated by the spec.
-pub const MAX_TIMEOUT_SECS: u64 = 50;
+pub use hdm_am::{DEFAULT_TIMEOUT_SECS, MAX_TIMEOUT_SECS};
 
 /// Connection parameters with every field optional, used both for the configured default and for a
 /// per-request override. Secrets are redacted in `Debug`.
@@ -276,7 +273,7 @@ mod tests {
     }
 
     #[test]
-    fn timeout_is_clamped_to_spec_cap() {
+    fn timeout_is_clamped_to_upper_bound() {
         let c = cfg(PartialConn {
             host: Some("h".into()),
             password: Some("pw".into()),

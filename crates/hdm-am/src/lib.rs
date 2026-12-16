@@ -114,3 +114,14 @@ pub use rust_decimal::Decimal;
 /// and from the crate's own semver. The full version lineage and an upgrade runbook are in
 /// `docs/history/`.
 pub const SPEC_VERSION: &str = "0.7.3";
+
+/// Socket timeout, in seconds, that the CLI, the bridge and the app use unless told otherwise.
+///
+/// The spec sets no time limit on a response. A receipt paid by card through the device's own
+/// payment program (`use_ext_pos: false`) waits for the cardholder, so a longer value may be needed
+/// there.
+pub const DEFAULT_TIMEOUT_SECS: u64 = 50;
+
+/// Largest socket timeout, in seconds, that the CLI, the bridge and the app accept. Not from the
+/// spec: a guard against a mistyped value leaving a request hanging for hours.
+pub const MAX_TIMEOUT_SECS: u64 = 600;
