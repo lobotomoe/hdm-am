@@ -12,12 +12,12 @@
       "maximum": 255
     },
     "startDate": {
-      "description": "Start of the report time range (epoch-style integer, per spec example).",
+      "description": "Start of the report time range. The spec (§4.6.2) gives only \"Integer\" and an example\n(`123231324`), not the unit; its other timestamps are milliseconds since the Unix epoch, so\nthat is the likely reading, unconfirmed on a device.",
       "type": "integer",
       "format": "int64"
     },
     "endDate": {
-      "description": "End of the report time range.",
+      "description": "End of the report time range, in the same unit as `startDate`.",
       "type": "integer",
       "format": "int64"
     }
