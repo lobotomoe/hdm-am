@@ -18,6 +18,11 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
   `refuse <code>` or `lose` makes it refuse its next operation, or carry it out and drop the
   answer. It is for developing an integration with no cash register at hand: amounts are plain
   arithmetic and nothing is sent to the tax authority.
+- **Typed firmware codes** in `VendorErrorKind`: `410` simple receipt not allowed, `501` no
+  connection to the tax authority's server, `502` no internet, `612` request too large for the
+  device (30 KB, the limit of spec v0.7 to v0.7.2), `613` cashless only with a buyer TIN, `614`
+  cashless only by device settings, `615` cashless only over 300 000 AMD. `501` and `502` are
+  retryable. None of them has been seen on the N950.
 
 ### Changed
 - **Socket timeouts may now be up to 600 seconds** in the CLI, the bridge and the app (was 50).

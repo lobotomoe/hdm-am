@@ -293,12 +293,12 @@ pub enum ServerErrorKind {
     Unknown(u16),
 }
 
-/// Vendor/firmware-specific response codes observed on real devices but absent from the SRC
-/// integration spec (§4.10).
+/// Vendor/firmware-specific response codes absent from the SRC integration spec (§4.10).
 ///
 /// These are deliberately segregated from [`ServerErrorKind`]'s documented variants: the spec is
-/// the stable contract, whereas these depend on a particular firmware. Descriptions come from the
-/// device's own built-in response-code reference.
+/// the stable contract, whereas these depend on a particular firmware. `408` and `503` are listed in
+/// a Newland N950's built-in response-code reference, and `408` has been returned by one; the others
+/// are known from cash-register firmware in use in Armenia and have not been seen on the N950.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum VendorErrorKind {
@@ -312,6 +312,34 @@ pub enum VendorErrorKind {
     /// "Սերվերից ստացված տվյալների անհամապատասխանություն". Indicates the device's view of a
     /// record disagrees with the central server; not resolved by a blind retry.
     ServerDataMismatch,
+
+    /// `410` — A simple receipt is not allowed.
+    SimpleReceiptNotAllowed,
+
+    /// `501` — The device cannot reach the tax authority's server ("ՊԵԿ սերվերի հետ կապի
+    /// խնդիր"). Transient.
+    TaxServerUnreachable,
+
+    /// `502` — The device has no internet access ("Չկա համացանցի հասանելիություն"). Transient.
+    NoInternet,
+
+    /// `612` — The request is larger than the device accepts ("Փոխանցվող տվյալների չափը
+    /// գերազանցում է սահմանված չափը (30 կբ)"). 30 KB is the limit of spec v0.7 to v0.7.2 (2023);
+    /// the 2025 editions raised it to 50 KB, which is what the client itself enforces, so firmware
+    /// built to an older edition can refuse a request the client lets through.
+    RequestTooLarge,
+
+    /// `613` — With a buyer TIN only a cashless payment is allowed ("Գնորդի ՀՎՀՀ-ով
+    /// թույլատրվում է միայն անկանխիկ գործարք").
+    CashlessOnlyWithBuyerTin,
+
+    /// `614` — Only cashless payments are allowed, by the device's settings ("Թույլատրվում է
+    /// միայն անկանխիկ գործարքներ, սահմանափակված է ՀԴՄ-ի կարգաբերումներից").
+    CashlessOnlyBySettings,
+
+    /// `615` — Only a cashless payment is allowed: the amount is over 300 000 AMD ("Թույլատրվում
+    /// է միայն անկանխիկ գործարքներ, գումարը գերազանցում է սահմանաչափը (300,000.00 դրամ)").
+    CashlessOnlyOverLimit,
 }
 
 impl VendorErrorKind {
@@ -321,6 +349,13 @@ impl VendorErrorKind {
         match code {
             408 => Some(Self::ExternalProgramBlocked),
             503 => Some(Self::ServerDataMismatch),
+            410 => Some(Self::SimpleReceiptNotAllowed),
+            501 => Some(Self::TaxServerUnreachable),
+            502 => Some(Self::NoInternet),
+            612 => Some(Self::RequestTooLarge),
+            613 => Some(Self::CashlessOnlyWithBuyerTin),
+            614 => Some(Self::CashlessOnlyBySettings),
+            615 => Some(Self::CashlessOnlyOverLimit),
             _ => None,
         }
     }
@@ -331,13 +366,24 @@ impl VendorErrorKind {
         match self {
             Self::ExternalProgramBlocked => 408,
             Self::ServerDataMismatch => 503,
+            Self::SimpleReceiptNotAllowed => 410,
+            Self::TaxServerUnreachable => 501,
+            Self::NoInternet => 502,
+            Self::RequestTooLarge => 612,
+            Self::CashlessOnlyWithBuyerTin => 613,
+            Self::CashlessOnlyBySettings => 614,
+            Self::CashlessOnlyOverLimit => 615,
         }
     }
 
-    /// Whether retrying unchanged might succeed. Only the transient "UI busy" condition qualifies.
+    /// Whether retrying unchanged might succeed: the device screen being busy, or its connection to
+    /// the tax authority being down.
     #[must_use]
     pub const fn is_retryable(self) -> bool {
-        matches!(self, Self::ExternalProgramBlocked)
+        matches!(
+            self,
+            Self::ExternalProgramBlocked | Self::TaxServerUnreachable | Self::NoInternet
+        )
     }
 }
 
@@ -588,6 +634,13 @@ mod tests {
         for (code, vendor) in [
             (408, VendorErrorKind::ExternalProgramBlocked),
             (503, VendorErrorKind::ServerDataMismatch),
+            (410, VendorErrorKind::SimpleReceiptNotAllowed),
+            (501, VendorErrorKind::TaxServerUnreachable),
+            (502, VendorErrorKind::NoInternet),
+            (612, VendorErrorKind::RequestTooLarge),
+            (613, VendorErrorKind::CashlessOnlyWithBuyerTin),
+            (614, VendorErrorKind::CashlessOnlyBySettings),
+            (615, VendorErrorKind::CashlessOnlyOverLimit),
         ] {
             assert_eq!(
                 ServerErrorKind::from_code(code),
@@ -620,6 +673,9 @@ mod tests {
         assert!(ServerErrorKind::SyncIncomplete.is_retryable());
         assert!(ServerErrorKind::Vendor(VendorErrorKind::ExternalProgramBlocked).is_retryable());
         assert!(!ServerErrorKind::Vendor(VendorErrorKind::ServerDataMismatch).is_retryable());
+        assert!(ServerErrorKind::Vendor(VendorErrorKind::TaxServerUnreachable).is_retryable());
+        assert!(ServerErrorKind::Vendor(VendorErrorKind::NoInternet).is_retryable());
+        assert!(!ServerErrorKind::Vendor(VendorErrorKind::CashlessOnlyOverLimit).is_retryable());
         assert!(!ServerErrorKind::BadAmounts.is_retryable());
         assert!(!ServerErrorKind::Unknown(999).is_retryable());
     }
