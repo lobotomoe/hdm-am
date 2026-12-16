@@ -19,6 +19,10 @@ use serde::Serialize;
 use std::io::{Read, Write};
 use std::time::Instant;
 
+/// Largest encrypted request payload the client sends. Spec §4.2 step 7: "the maximum request size
+/// must not exceed 50 kilobytes"; read as 50 000 bytes, the stricter of the two meanings.
+pub const MAX_REQUEST_PAYLOAD_BYTES: usize = 50_000;
+
 /// Wraps a session request with its per-call sequence number. The HDM expects `seq` as a top-level
 /// field next to the operation's own fields, so the request is flattened in. Keeping `seq` here
 /// instead of on the public request structs means callers never see (or have to set) it.
@@ -364,7 +368,9 @@ impl<T: Read + Write, S: SequenceProvider> Client<T, S> {
         let plaintext = serde_json::to_vec(body).map_err(Error::Encode)?;
         let ciphertext = codec.encrypt(&plaintext)?;
         let payload_len = ciphertext.len();
-        u16::try_from(payload_len).map_err(|_| Error::PayloadTooLarge { len: payload_len })?;
+        if payload_len > MAX_REQUEST_PAYLOAD_BYTES {
+            return Err(Error::PayloadTooLarge { len: payload_len });
+        }
 
         log::debug!(
             "hdm-am: -> op {:?} ({} plaintext / {} ciphertext bytes)",
@@ -671,6 +677,27 @@ mod tests {
             other => panic!("expected Crypto(BadPadding), got {other:?}"),
         }
         assert!(err.requires_relogin());
+    }
+
+    /// A request over the spec's 50 KB limit is refused before anything reaches the device.
+    #[test]
+    fn oversized_request_is_refused_before_sending() {
+        let password = "pw";
+        let password_codec = Codec::from_password(password);
+        let key_b64 = BASE64.encode([0; 24]);
+        let login_resp = format!(r#"{{"key":"{key_b64}"}}"#);
+        let incoming = make_response(200, &password_codec, login_resp.as_bytes());
+
+        let mut client = Client::new(Loopback::new(incoming), password, InMemorySeq::default());
+        client.login(1, "0").expect("login");
+        let sent_after_login = client.transport.written.len();
+
+        let logo = "A".repeat(MAX_REQUEST_PAYLOAD_BYTES);
+        let err = client
+            .setup_header_logo(logo)
+            .expect_err("expected the size limit");
+        assert!(matches!(err, Error::PayloadTooLarge { len } if len > MAX_REQUEST_PAYLOAD_BYTES));
+        assert_eq!(client.transport.written.len(), sent_after_login);
     }
 
     /// The client injects the sequence number into the request it sends; callers never set it.
