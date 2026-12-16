@@ -338,14 +338,34 @@ const fn server_error_meaning(kind: ServerErrorKind) -> &'static str {
         ServerErrorKind::EmarksNotAllowedInPrepayment => "eMarks are not allowed for prepayment.",
         ServerErrorKind::BadEmarkFormat => "eMark format is invalid.",
         ServerErrorKind::ForeignCountryEmark => "The eMark code belongs to another country.",
-        ServerErrorKind::Vendor(VendorErrorKind::ExternalProgramBlocked) => {
-            "The HDM screen is being used; external access is blocked."
-        }
-        ServerErrorKind::Vendor(VendorErrorKind::ServerDataMismatch) => {
-            "The device and tax-authority server disagree about the requested data."
-        }
+        ServerErrorKind::Vendor(vendor) => vendor_error_meaning(vendor),
         ServerErrorKind::Unknown(_) => "The HDM returned an undocumented response code.",
         _ => "The HDM returned a response code unknown to this GUI build.",
+    }
+}
+
+const fn vendor_error_meaning(kind: VendorErrorKind) -> &'static str {
+    match kind {
+        VendorErrorKind::ExternalProgramBlocked => {
+            "The HDM screen is being used; external access is blocked."
+        }
+        VendorErrorKind::ServerDataMismatch => {
+            "The device and tax-authority server disagree about the requested data."
+        }
+        VendorErrorKind::SimpleReceiptNotAllowed => "A simple receipt is not allowed.",
+        VendorErrorKind::TaxServerUnreachable => "The HDM cannot reach the tax authority's server.",
+        VendorErrorKind::NoInternet => "The HDM has no internet access.",
+        VendorErrorKind::RequestTooLarge => "The request is larger than this HDM accepts (30 KB).",
+        VendorErrorKind::CashlessOnlyWithBuyerTin => {
+            "With a buyer TIN only a cashless payment is allowed."
+        }
+        VendorErrorKind::CashlessOnlyBySettings => {
+            "This HDM is set to accept cashless payments only."
+        }
+        VendorErrorKind::CashlessOnlyOverLimit => {
+            "Over 300,000 AMD only a cashless payment is allowed."
+        }
+        _ => "The HDM returned a firmware code unknown to this GUI build.",
     }
 }
 
@@ -394,6 +414,17 @@ const fn server_error_hint(kind: ServerErrorKind) -> &'static str {
         ServerErrorKind::Vendor(VendorErrorKind::ServerDataMismatch) => {
             "Verify the receipt identifier with the tax authority or device records."
         }
+        ServerErrorKind::Vendor(
+            VendorErrorKind::TaxServerUnreachable | VendorErrorKind::NoInternet,
+        ) => "Check the HDM's network connection, then retry.",
+        ServerErrorKind::Vendor(VendorErrorKind::RequestTooLarge) => {
+            "Send a smaller logo or fewer receipt lines."
+        }
+        ServerErrorKind::Vendor(
+            VendorErrorKind::CashlessOnlyWithBuyerTin
+            | VendorErrorKind::CashlessOnlyBySettings
+            | VendorErrorKind::CashlessOnlyOverLimit,
+        ) => "Take the payment by card instead of cash.",
         _ => "Review the input fields and device state, then retry if appropriate.",
     }
 }
