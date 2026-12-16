@@ -137,8 +137,8 @@ mod tests {
             TaxationKind::VatTaxable,
             TaxationKind::NotVatTaxable,
             TaxationKind::TurnoverTax,
-            TaxationKind::ProductionLicensee,
-            TaxationKind::Patented,
+            TaxationKind::PatentFee,
+            TaxationKind::FixedFee,
             TaxationKind::FamilyBusiness,
             TaxationKind::MicroBusiness,
         ] {

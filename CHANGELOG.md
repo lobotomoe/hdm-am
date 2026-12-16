@@ -34,6 +34,9 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
   `hdm_am::client::MAX_REQUEST_PAYLOAD_BYTES`), per spec §4.2 step 7 (50 KB since the 2025
   editions; 30 KB in v0.7 to v0.7.2, 20 KB before). The client previously checked only the 2-byte
   frame length (65 535).
+- **Breaking:** `TaxationKind::ProductionLicensee` and `TaxationKind::Patented` are renamed
+  `PatentFee` (4) and `FixedFee` (5), matching the spec's «արտոն. վճար» and «հաստատգ. վճար». The
+  wire codes are unchanged.
 
 ## [0.7.0] — 2026-07-17
 

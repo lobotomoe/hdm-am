@@ -89,10 +89,10 @@ pub enum TaxationKind {
     NotVatTaxable,
     /// `3` — Turnover tax.
     TurnoverTax,
-    /// `4` — Production licensee (currently not in use).
-    ProductionLicensee,
-    /// `5` — Patented (currently not in use).
-    Patented,
+    /// `4` — Patent fee ("արտոն. վճար"; currently not in use).
+    PatentFee,
+    /// `5` — Fixed fee ("հաստատգ. վճար"; currently not in use).
+    FixedFee,
     /// `6` — Family business (currently not in use).
     FamilyBusiness,
     /// `7` — Micro-business.
@@ -108,8 +108,8 @@ impl<'de> Deserialize<'de> for TaxationKind {
             1 => Self::VatTaxable,
             2 => Self::NotVatTaxable,
             3 => Self::TurnoverTax,
-            4 => Self::ProductionLicensee,
-            5 => Self::Patented,
+            4 => Self::PatentFee,
+            5 => Self::FixedFee,
             6 => Self::FamilyBusiness,
             7 => Self::MicroBusiness,
             other => Self::Unknown(other),
@@ -123,8 +123,8 @@ impl Serialize for TaxationKind {
             Self::VatTaxable => 1,
             Self::NotVatTaxable => 2,
             Self::TurnoverTax => 3,
-            Self::ProductionLicensee => 4,
-            Self::Patented => 5,
+            Self::PatentFee => 4,
+            Self::FixedFee => 5,
             Self::FamilyBusiness => 6,
             Self::MicroBusiness => 7,
             Self::Unknown(c) => c,
