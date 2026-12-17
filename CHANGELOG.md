@@ -9,6 +9,11 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-17
+
+Still targets HDM integration spec **v0.7.3**. Breaking for library users: two `TaxationKind`
+variants are renamed (see Changed).
+
 ### Added
 - **A simulated device.** `hdm simulate` runs one on a local port, and the library exposes it as
   `hdm_am::simulator` behind the `simulator` feature. It speaks the device side of the protocol
@@ -235,7 +240,14 @@ Initial release. Targets HDM integration spec **v0.7.3** (April 2025).
 - `hdm-am-cli` (binary `hdm`): one subcommand per operation, text or `--json` output.
 - Offline spec archive under `docs/history/` (v0.3–v0.7.3) with a wire-protocol changelog.
 
-[Unreleased]: https://github.com/lobotomoe/hdm-am/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/lobotomoe/hdm-am/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.8.0
+[0.7.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.7.0
+[0.6.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.6.0
+[0.5.3]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.5.3
+[0.5.2]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.5.2
+[0.5.1]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.5.1
+[0.5.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.5.0
 [0.4.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.4.0
 [0.3.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.3.0
 [0.2.0]: https://github.com/lobotomoe/hdm-am/releases/tag/v0.2.0
