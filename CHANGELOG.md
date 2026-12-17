@@ -37,6 +37,11 @@ is recorded below and exposed in code as `hdm_am::SPEC_VERSION`.
 - **Breaking:** `TaxationKind::ProductionLicensee` and `TaxationKind::Patented` are renamed
   `PatentFee` (4) and `FixedFee` (5), matching the spec's «արտոն. վճար» and «հաստատգ. վճար». The
   wire codes are unchanged.
+- **`@hdm-am/client` zod schemas reject fractional values in integer fields** (ports, ids,
+  timeouts, codes): the generator now emits `zod.int()` for `type: integer`. Before, a value such
+  as `port: 1.5` passed the client and was refused by the bridge.
+- **Development needs Node 22.18 or later** (CI moved from 20, which is out of support). The
+  published packages still declare Node 18 or later.
 
 ## [0.7.0] — 2026-07-17
 

@@ -468,7 +468,7 @@ export class HdmBridgeClient {
   }
 
   private async parseError(response: Response): Promise<ErrorBody> {
-    let text = '';
+    let text: string;
     try {
       text = await response.text();
     } catch {
