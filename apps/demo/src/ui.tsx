@@ -73,7 +73,7 @@ export function ErrorView({ error }: { error: unknown }): ReactNode {
   }
 
   let title = 'Error';
-  let detail = '';
+  let detail: string;
   const hints: string[] = [];
 
   if (error instanceof HdmBridgeError) {
